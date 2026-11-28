@@ -13,13 +13,21 @@ A fix is made on a private branch and released with a note in the
 
 ## Supported versions
 
-Shipyard is before 1.0: only the latest release gets fixes.
+Security fixes go to the latest minor release of 1.x, as a patch release
+(1.0.1, 1.0.2…); an older minor release gets none once a newer one is out. Until 1.0.0
+is released, its release candidates are the latest.
+
+| Version | Security fixes |
+|---|---|
+| 1.0.x (and its release candidates) | yes |
+| 0.x | no (internal milestones, never released) |
 
 ## What Shipyard defends, and what it doesn't yet
 
-Shipyard (0.5, an internal milestone before 1.0) confines containers, but **isn't a
-hardened security boundary yet**. Run
-only code you would run as your own user (rootless) or trust with root (as root).
+Shipyard 1.0 confines containers as Docker and Podman do, by the same kernel
+mechanisms, and every one of them below is tested; but it **hasn't had an independent
+security review yet**. Until it has, run only code you would run as your own user
+(rootless) or trust with root (as root).
 The [threat model](docs/user/threat-model.md) says what's protected, from whom, by
 which boundary, and what's left to you.
 

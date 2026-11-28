@@ -4,9 +4,8 @@ A lightweight, daemonless container engine written in Rust: a Docker-compatible
 alternative to Docker, Podman and OrbStack, for developers on macOS and for Linux hosts,
 with a desktop app that maps which of your containers talk to which.
 
-> **Status: v0.5** (0.5.0, an internal milestone; nothing is released yet). Stage 15,
-> hardening and the road to **v1.0, the first public release**, is done; v1.0.0 comes
-> with its release (a release candidate first).
+> **Status: 1.0.0-rc.1**, the release candidate of **v1.0, the first public release**
+> ([installing](docs/user/install.md)).
 >
 > **What works today:**
 >
@@ -35,9 +34,8 @@ with a desktop app that maps which of your containers talk to which.
 >   actions), its logs and a shell, and your images, volumes and networks
 >   ([desktop app](docs/user/desktop.md)).
 >
-> **Not yet:** packages and signed releases (stage 15). The Mac app isn't notarized:
-> you allow it once. It isn't a hardened security boundary yet: see
-> [SECURITY.md](SECURITY.md). Everything that works is in the
+> **Not yet:** an independent security review (see [SECURITY.md](SECURITY.md)). The
+> Mac's `shipyard` and app are signed ad hoc, not notarized: you allow them once. Everything that works is in the
 > [user docs](docs/user/README.md) (also [as a site](https://zena4l.github.io/shipyard/)), with its
 > [limitations](docs/user/README.md#limitations).
 
@@ -47,8 +45,10 @@ See the [roadmap](docs/ROADMAP.md) and the [changelog](CHANGELOG.md).
 
 ## Quick start
 
-Shipyard is built from source for now ([Rust](https://rustup.rs) installs the pinned
-version on the first build).
+Install a release: [Installing](docs/user/install.md) has the `.deb` and `.rpm`
+packages, the Linux tarballs, the Mac's `shipyard` and app, and how to check a
+download. Or build from source, as below ([Rust](https://rustup.rs) installs the
+pinned version on the first build).
 
 ### Linux
 
@@ -71,8 +71,9 @@ so if it's needed.
 
 ### macOS (Apple Silicon, macOS 13 or later)
 
-The VM's Linux guest is built from the tree too (in a container: Docker or OrbStack),
-and `shipyard` must be signed to start a VM:
+From a release, unpack its Mac tarball ([installing](docs/user/install.md#mac)). From
+source, the VM's Linux guest is built from the tree too (in a container: Docker or
+OrbStack), and `shipyard` must be signed to start a VM:
 
 ```sh
 git clone https://github.com/Zena4L/shipyard.git && cd shipyard

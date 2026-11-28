@@ -2,6 +2,7 @@
 
 [Shipyard](README.md)
 
+- [Installing](install.md)
 - [The desktop app](desktop.md)
 - [macOS](macos.md)
 - [Running commands](run.md)

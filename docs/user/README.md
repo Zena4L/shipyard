@@ -2,7 +2,7 @@
 
 Shipyard is a lightweight, daemonless container engine for macOS and Linux.
 
-> **Status: early development.** On Linux, `shipyard run` starts a command in
+> **Status: 1.0's release candidate** ([installing](install.md)). On Linux, `shipyard run` starts a command in
 > its own namespaces: its own processes (under a small init), mounts, hostname
 > and IPC, and optionally a root filesystem of its own (`--rootfs`), or a whole
 > container from an [OCI bundle](bundles.md) (`--bundle`); `shipyard-runtime` runs
@@ -37,7 +37,7 @@ Shipyard is a lightweight, daemonless container engine for macOS and Linux.
 > live: a map of which containers talk to which (declared in compose, or seen in their
 > sockets), each container's inspector, logs and shell, and the images, volumes and
 > networks.
-> It isn't a hardened boundary yet. It starts the command the way a container
+> It hasn't had an independent security review yet ([threat model](threat-model.md)). It starts the command the way a container
 > runtime does (clean environment, chosen user, working directory and
 > resource limits), supervises it (passing signals on, stopping it gracefully, cleaning up what it
 > leaves behind), and reports exactly how it ended. On an Apple Silicon Mac, commands
@@ -49,6 +49,7 @@ Shipyard is a lightweight, daemonless container engine for macOS and Linux.
 
 | Page | What it covers |
 |---|---|
+| [Installing](install.md) | A release's packages and tarballs on Linux, the Mac's `shipyard` and app, checking a download |
 | [The desktop app](desktop.md) | Shipyard's window on a Mac and on Linux: your containers live on a map of who talks to whom, the Yard and the Manifest, each one's inspector, logs and shell; images, volumes and networks; the VM or the service started for you |
 | [macOS](macos.md) | Shipyard on a Mac: its Linux VM, your files, input, signals and variables |
 | [Running commands](run.md) | `shipyard run`: isolation, environment, users, working directory, resource limits, stopping |
@@ -242,11 +243,12 @@ the host's name. Both take `--format`: a Go template over Docker's objects
   right after a sleep, amd64 images through Rosetta, your home, `/Volumes`, `/tmp` and
   `/var/folders` shared, TCP and UDP ports on your Mac's `localhost`, stopping by itself
   when idle (and, with `vm install --at-login`, starting at login while containers would
-  come back). There's no installer yet: the guest is built from the source tree, and
-  `shipyard` signed by `scripts/macos/sign.sh`. The VM keeps the memory it was given, and
+  come back). A release's `shipyard` and app are signed ad hoc, not notarized: macOS
+  asks you to allow them once ([installing](install.md#mac)). The VM keeps the memory it was given, and
   small files on a share are slower than OrbStack's
   ([macOS](macos.md#limits-this-version)).
-- **The desktop app is built from the source tree** (no installer yet), and on Linux shows
+- **The desktop app is released for a Mac alone** (on Linux it's built from the source
+  tree), and on Linux shows
   your own (rootless) containers: root's are the CLI's (`sudo shipyard …`), and rootless
   connections between containers aren't seen on its map ([desktop](desktop.md)).
 - **Rootless containers have no shared networks:** each gets its own (pasta); bridge

@@ -40,3 +40,12 @@ while read -r stage package_arch version; do
         nfpm package --config /tmp/nfpm.yaml --packager "$packager" --target /out/
     done
 done </work/list
+
+# A prerelease's version is `1.0.0~rc.1` inside its packages (so dpkg and rpm
+# sort it before 1.0.0), and nfpm names the files so too; GitHub renames an
+# asset with a `~`, which SHA256SUMS would then no longer name. The files
+# take the release's own `1.0.0-rc.1`.
+for file in /out/*~*; do
+    [ -e "$file" ] || continue
+    mv -- "$file" "${file//\~/-}"
+done

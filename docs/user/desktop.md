@@ -199,6 +199,7 @@ SHIPYARD_BIN="$PWD/../../target/debug/shipyard" npm run tauri dev
 On a Mac, `npm run tauri -- build --bundles app` makes `Shipyard.app`
 (`desktop/target/release/bundle/macos/`); `scripts/macos/sign.sh --bundle` signs it
 with your local identity (`scripts/macos/make-signing-identity.sh`), so macOS asks
-for its permissions once. It isn't notarized: it opens on the Mac that built it.
+for its permissions once. It isn't notarized: it opens on the Mac that built it. A
+release's app is signed ad hoc too: see [Installing](install.md#mac).
 
 `docs/DEVELOPMENT.md` has the app's checks.
