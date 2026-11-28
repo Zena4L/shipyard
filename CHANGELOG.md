@@ -5,9 +5,44 @@ All notable changes to Shipyard. The format follows
 [Semantic Versioning](https://semver.org/) (before 1.0, a minor version may change
 behaviour; each change is listed here).
 
-## Unreleased (stage 14)
+## 1.0.0-rc.1 - 2026-11-28
+
+The first public release's candidate. Shipyard is a daemonless container engine in
+Rust, Docker-compatible, for Linux hosts and Apple Silicon Macs:
+
+- **On Linux** (5.11 or later, cgroup v2): containers rootless by default or as root,
+  isolated in their own namespaces and confined (capabilities, `no_new_privs`,
+  seccomp, AppArmor where it runs), limited by cgroup v2, networked (pasta rootless;
+  bridge networks, names and IPv6 as root), by name and detached, with restart
+  policies that come back after a reboot, health checks, events, volumes and an OCI
+  runtime (`shipyard-runtime`). Nothing runs while Shipyard isn't used: no daemon,
+  one small monitor per container.
+- **Docker-compatible:** Docker's Engine API (1.44, a subset) served on demand and
+  gone when idle, so Docker's own `docker`, `docker compose`, Testcontainers and
+  devcontainers work against it; `shipyard` takes Docker's everyday commands and
+  flags. Images built by BuildKit, pushed, saved, loaded, imported and exported.
+- **On a Mac:** every command in a small Linux VM of Shipyard's own, started on first
+  use and stopped when idle: your home shared, ports on the Mac's `localhost`, amd64
+  images through Rosetta, Docker's tools through the VM's `docker.sock`.
+- **A desktop app** (Mac and Linux): a map of which containers talk to which, each
+  container's isolation as the kernel has it, its live numbers, logs and a shell, and
+  the images, volumes and networks.
+- **Released reproducibly:** static Linux binaries for x86-64 and arm64, `.deb` and
+  `.rpm` packages, the Mac's binary with its VM and the app (signed ad hoc, not
+  notarized), each attested by the release workflow, with an SBOM, the third-party
+  licences and the VM's sources.
+
+How to install it: [Installing](https://zena4l.github.io/shipyard/install.html). What
+it defends and what it doesn't: the
+[threat model](https://zena4l.github.io/shipyard/threat-model.html). What doesn't work
+yet: [limitations](https://zena4l.github.io/shipyard/README.html#limitations). Every
+change since 0.5, the last internal milestone, is below; 0.3 to 0.5 were never
+released, and their sections are the record of how it got here.
 
 ### Added
+
+- **Installing from a release** ([installing](docs/user/install.md)): the Linux
+  packages and tarballs, the Mac's tarball and app, and how to check a download.
 
 - **A threat model** (step 15.6a, [threat model](docs/user/threat-model.md)): what
   Shipyard protects, from whom, by which boundary, what it leaves to you, and what isn't
@@ -370,7 +405,7 @@ behaviour; each change is listed here).
   link after the check is never written through (F162).
 
 
-## 0.5.0 - unreleased
+## 0.5.0 - internal milestone, never released
 
 ### Added
 
@@ -538,7 +573,7 @@ behaviour; each change is listed here).
   and an older guest refuses a command naming `/tmp` or `/Volumes` rather than bind a
   directory of its own.
 
-## 0.4.0 - unreleased
+## 0.4.0 - internal milestone, never released
 
 ### Added
 
@@ -675,7 +710,7 @@ behaviour; each change is listed here).
   written there as root. DIR is reached without following one, and one on its way is
   refused (12.5's readiness review).
 
-## 0.3.0 - unreleased
+## 0.3.0 - internal milestone, never released
 
 ### Added
 

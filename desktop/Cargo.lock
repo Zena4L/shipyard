@@ -3265,7 +3265,7 @@ dependencies = [
 
 [[package]]
 name = "shipyard-client"
-version = "0.5.0"
+version = "1.0.0-rc.1"
 dependencies = [
  "bollard",
  "futures-util",
@@ -3298,7 +3298,7 @@ dependencies = [
 
 [[package]]
 name = "shipyard-network"
-version = "0.5.0"
+version = "1.0.0-rc.1"
 dependencies = [
  "libc",
  "nix",
@@ -3310,7 +3310,7 @@ dependencies = [
 
 [[package]]
 name = "shipyard-runtime"
-version = "0.5.0"
+version = "1.0.0-rc.1"
 dependencies = [
  "libc",
  "nix",
@@ -3324,7 +3324,7 @@ dependencies = [
 
 [[package]]
 name = "shipyard-sys"
-version = "0.5.0"
+version = "1.0.0-rc.1"
 dependencies = [
  "libc",
  "nix",
@@ -3335,7 +3335,7 @@ dependencies = [
 
 [[package]]
 name = "shipyard-vm"
-version = "0.5.0"
+version = "1.0.0-rc.1"
 dependencies = [
  "block2",
  "dispatch2",

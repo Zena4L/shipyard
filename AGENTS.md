@@ -88,7 +88,7 @@ Docker's API 1.44, Docker's socket in a container on a Mac, the docs as an mdBoo
 locally signed, not notarized: D15-2), their inputs kept (Alpine's packages, a Debian
 snapshot), their licence notices and the guest's sources, devcontainers, the performance
 report and the threat model; `exec`'s command confined before anything can see it.
-v1.0.0 is tagged at its release (15.6d, a release candidate first). The book's chapters for
+The release (15.6d): 1.0.0-rc.1 first (the workspace's version; a prerelease's packages are named with a `-`, as GitHub renames a `~`), then v1.0.0. The book's chapters for
 stages 9, 13, 14 and 15 were skipped (the user's choice). Open findings: the ROADMAP's
 [Open findings](docs/ROADMAP.md#open-findings). A pull request's checks are its first gate;
 **local verification stays the check of record** (section 7: CI has no VM, no Mac and no
