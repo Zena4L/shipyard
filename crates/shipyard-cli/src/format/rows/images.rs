@@ -64,11 +64,8 @@ impl ImageRow {
             .repo_tags
             .iter()
             .map(|tagged| {
-                let (repository, tag) = tagged
-                    .rsplit_once(':')
-                    .filter(|(_, tag)| !tag.contains('/'))
-                    .unwrap_or((tagged.as_str(), "<none>"));
-                (repository.to_owned(), tag.to_owned())
+                let (repository, tag) = shipyard_engine::docker::repository_and_tag(tagged);
+                (repository, tag.unwrap_or_else(|| "<none>".to_owned()))
             })
             .collect();
         if names.is_empty() {

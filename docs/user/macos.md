@@ -148,8 +148,9 @@ ok    rosetta          installed: amd64 images run in the VM through it (slower 
   the line says by whom. Signed ad hoc, macOS asks again for your guarded folders after
   each rebuild; signed with an identity (`scripts/macos/make-signing-identity.sh`, once),
   it asks once.
-- **`guest`:** the VM's Linux, built by `scripts/guest/build.sh`; another build's than
-  this `shipyard`'s is a warning.
+- **`guest`:** the VM's Linux: a release's, in the `guest/` beside `shipyard`'s `bin/`
+  ([installing](install.md#mac)), or one built by `scripts/guest/build.sh`; another
+  build's than this `shipyard`'s is a warning.
 - **`vm`:** a running VM that booted another build's Linux than the one there now (it
   was started before an upgrade, and kept up by its containers) is a warning, with what
   to do: `shipyard vm stop` (it starts again as this build's), and with
@@ -387,19 +388,24 @@ docker --context shipyard ps
 - **Ports** a container publishes reach your Mac's `localhost` as with `shipyard run -p`
   ([Ports](#ports)).
 
-## Upgrading from 0.4
+## Upgrading
 
-The VM's guest is built apart from `shipyard`, and launchd's agent keeps what the
-`shipyard` that installed it wrote. After building this version:
+A running VM keeps the guest it booted, and launchd's agent keeps what the `shipyard`
+that installed it wrote. Your containers, images and volumes are in the VM's disk
+(`~/Library/Application Support/Shipyard/vm`), which every version keeps.
 
 1. `shipyard vm stop`: the running VM is the older build's (`vm status` and `doctor` say
    so).
-2. `scripts/guest/build.sh`: the guest of this build. If the VM directory has a `guest`
-   of its own (`~/Library/Application Support/Shipyard/vm/guest`), it's taken before the
-   one beside `shipyard`: remove it, or build into it (`doctor` names both when they're
-   different builds).
-3. `shipyard vm install` again if you'd installed it: the older agent's stop is cut short
-   by launchd at a logout (`doctor` warns of it).
+2. The new `shipyard` with its guest: from a release, its tarball's directory whole in
+   place of the old one (`bin/` and `guest/` together, [installing](install.md#mac));
+   from the source tree, `scripts/guest/build.sh` for the guest of this build. If the VM
+   directory has a `guest` of its own (`~/Library/Application Support/Shipyard/vm/guest`),
+   it's taken before the one beside `shipyard`: remove it, or build into it (`doctor`
+   names both when they're different builds).
+3. `shipyard vm install` again if you'd installed it (with `--at-login` if you had it:
+   `vm install` writes the agent anew). An agent an older build wrote has launchd cut
+   its stop short at a logout, and one that starts a `shipyard` at another path starts
+   the old one: `doctor` warns of both.
 
 A command that names a place shared beyond your home (`/tmp`, `/Volumes`) is refused by a
 guest from before this version, as another build's, rather than bound to an empty
@@ -425,7 +431,9 @@ COMMAND`). It's for Shipyard's own development and tests.
 - **Ports:** a port a second container publishes on the same number but another of the
   VM's addresses isn't forwarded (the first keeps it; the host's log, `host.log` beside
   `console.log`, says so).
-- **The guest is built from the source tree** (`scripts/guest/build.sh`, into the
+- **Not notarized:** a release's `shipyard` and app are signed ad hoc, so macOS asks
+  you to allow them once when a browser downloaded them ([installing](install.md#mac)).
+- **Built from the source tree,** the guest is `scripts/guest/build.sh`'s (into the
   tree's `target/guest`, which a `shipyard` built there finds by itself; a guest in the
   VM's directory, `~/Library/Application Support/Shipyard/vm/guest`, comes first, and
   `SHIPYARD_GUEST_DIR` before both), and `shipyard` must be signed with the

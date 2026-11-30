@@ -249,6 +249,19 @@ impl Read {
     }
 }
 
+/// A `RepoTags` entry's repository and tag, as Docker's CLI reads one: a
+/// reference, so `moby/buildkit:v0.34.1@sha256:…` (a name pinned by its
+/// digest too, as the builder's is) is `moby/buildkit` and `v0.34.1`, never
+/// split at its last `:`; and `localhost:5000/app` is a name with no tag.
+/// What doesn't parse is its own repository, with no tag.
+#[must_use]
+pub fn repository_and_tag(repo_tag: &str) -> (String, Option<String>) {
+    match ImageReference::parse(repo_tag) {
+        Ok(reference) => (reference.familiar_name(), reference.tag),
+        Err(_) => (repo_tag.to_owned(), None),
+    }
+}
+
 /// `GET /images/json`: every image in the store, one entry each (its
 /// references together), by reference. Read under the store's shared lock,
 /// so no removal takes an image's blobs half way; an image that can't be

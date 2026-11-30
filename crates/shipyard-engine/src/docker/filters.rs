@@ -367,11 +367,8 @@ impl ImageFilters {
             values.is_empty()
                 || matched(key, values, |value| match key.as_str() {
                     "reference" => repo_tags.iter().any(|tag| {
-                        let name = tag
-                            .rsplit_once(':')
-                            .filter(|(_, tag)| !tag.contains('/'))
-                            .map_or(tag.as_str(), |(name, _)| name);
-                        glob(value, tag) || glob(value, name)
+                        let (name, _) = super::repository_and_tag(tag);
+                        glob(value, tag) || glob(value, &name)
                     }),
                     "label" => label_matches(labels, value),
                     // Dangling: no name at all, tag or digest (an image

@@ -5,7 +5,8 @@ does. It runs on a Mac
 (Apple Silicon, macOS 13 or later) and on Linux, built there from source (it needs
 WebKitGTK 4.1: Debian 13, Ubuntu 24.04 and Fedora 40 have it; it's tested on Debian 13).
 
-It isn't packaged yet: you run it from the source tree (below).
+On a Mac, a release has it built ([installing](install.md#mac)). On Linux, and to work
+on it, you run it from the source tree (below).
 
 ## What it does
 

@@ -383,7 +383,7 @@ that runs here too:
 |---|---|---|
 | `THIRD-PARTY-LICENSES.html` (the binaries' crates, Rust's standard library from the pinned toolchain's `rust-src`, musl's copyright) and `THIRD-PARTY-LICENSES-APP.html` (the app's crates, the standard library, every npm package its bundle holds by its sourcemaps, and its fonts), carried by the artifacts below | `scripts/release/notices.sh OUT [binaries\|app]` (`cargo-about`, `about/`: the accepted licences, the page, `extra.py`; every crate built in checked named) | the workflow's `notices` and `notices-app` jobs, once (only the Mac's part waits for the app's) |
 | `shipyard-VERSION-linux-{x86_64,aarch64}.tar.gz`: `shipyard`, `shipyard-runtime` (static, musl), `LICENSE`, `README.md`, `THIRD-PARTY-LICENSES.html`, `contrib/systemd`, `contrib/apparmor` | `NOTICES=DIR scripts/release/linux.sh OUT [VERSION]` | in the pinned image, the commit exported clean at fixed paths: reproducible, and checked so on another runner (`compare.sh`) |
-| `shipyard-VERSION-guest-arm64.tar.gz` (the Mac's guest, carrying the release's own arm64 `shipyard`, and its `SOURCES`: each package's licence, aports origin and commit), its packages' list and the packages (`…-guest-apks.tar.gz`) | `scripts/release/guest.sh OUT BINARY [VERSION]` | in the pinned image (`scripts/guest/build.sh`), twice, compared, and once from its kept packages |
+| `shipyard-VERSION-guest-arm64.tar.gz` (the Mac's guest, carrying the release's own arm64 `shipyard`, and its `SOURCES`: each package's licence, aports origin and commit), its packages' list and the packages (`…-guest-apks.tar.gz`) | `scripts/release/guest.sh OUT BINARY [VERSION]` | in the pinned image (`scripts/guest/build.sh`): Alpine's packages fetched once, then the guest built from that kept set twice and compared; the kept set published is the fetched one |
 | `shipyard-VERSION-guest-sources.tar`: every guest package's APKBUILD and patches (Alpine's aports at its commit) and the sources it names, each checked against its `sha512sums` | `scripts/release/guest-sources.sh OUT GUEST-TARBALL [VERSION]` | Alpine's `abuild fetch verify` in Alpine's image (`ALPINE_IMAGE`), Alpine's distfiles mirror first |
 | `shipyard-VERSION-macos-arm64.tar.gz` (`bin/shipyard` and the `guest/` it boots, found beside it: F178; the notices), `Shipyard-VERSION-macos-arm64.app.zip` (the app's notices in its resources) | `NOTICES=DIR scripts/release/macos.sh OUT GUEST-TARBALL [VERSION]` | on a Mac, signed ad hoc (not notarized: D15-2) |
 | `shipyard_VERSION-1_{amd64,arm64}.deb`, `shipyard-VERSION-1.{x86_64,aarch64}.rpm`: the Linux tarball's binaries in `/usr/bin`, the units in `/usr/lib/systemd/{system,user}` (never enabled), the AppArmor profile (placed in `/etc/apparmor.d` and loaded where AppArmor 4 reads it, never over a copy the package didn't place; warnings for a manual install beside it) | `scripts/release/packages.sh OUT LINUX-TARBALL…` (nfpm, `package/nfpm.yaml`) | in the pinned image, from the reproduced tarballs, twice, compared; installed and run in Ubuntu 24.04 and Fedora 42 (`test-packages.sh`) |
@@ -450,8 +450,11 @@ SHIPYARD_GUEST_APKS=shipyard-1.0.0-guest-apks.tar.gz SHIPYARD_GUEST_BINARY=… \
 A release whose Mac part doesn't build (a guest or a Mac binary that fails) still
 publishes Linux's: the notes say the Mac's follows in a patch release, and the tap stays
 where it is. Re-running a failed job of a tag's run makes no second draft: delete the
-draft first. The release's guest job builds the guest a third time from the packages
-it kept, and compares that too. A guest built from a checkout gets `musl-tools` from the
+draft first. The release's guest job fetches Alpine's packages once, and builds the guest
+it publishes from that kept set, twice, compared: a fetch records what the CDN's index
+said in apk's database, which once made fetched guests differ from the kept one (rc.1's
+first run), so what's published is what anyone rebuilds from the release's own asset. A
+guest built from a checkout gets `musl-tools` from the
 same snapshot (`scripts/release/snapshot-apt.sh`, shared).
 
 ## Shipyard's own VM on a Mac (step 10.3)

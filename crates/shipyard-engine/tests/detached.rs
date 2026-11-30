@@ -1518,7 +1518,7 @@ mod linux {
         if is_root() && confined_by_selinux(&pasta) {
             // Fedora's `pasta_t` has `sys_admin` only in a user namespace:
             // root's pasta can't join a network namespace root owns there
-            // (the error says so: `silence_hint`).
+            // (the error says so: `selinux_hint`).
             eprintln!("(SELinux confines root's pasta here: skipped)");
             return false;
         }
