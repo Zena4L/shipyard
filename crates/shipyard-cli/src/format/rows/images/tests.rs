@@ -71,6 +71,26 @@ fn an_image_is_a_row_per_name() {
     );
 }
 
+/// A name pinned by its digest too (the builder's own image) is its
+/// repository and its tag, as Docker's CLI shows it: never split at its
+/// last `:` (`moby/buildkit:v0.34.1@sha256` was its repository).
+#[test]
+fn a_name_pinned_by_its_digest_is_its_repository_and_tag() {
+    let id = format!("sha256:{}", "ab".repeat(32));
+    let digest = format!("sha256:{}", "99".repeat(32));
+    let tags = [format!("moby/buildkit:v0.34.1@{digest}")];
+    let digests = [format!("moby/buildkit@{digest}")];
+    let rows = ImageRow::rows_of(&parts(&id, &tags, &digests), SystemTime::UNIX_EPOCH, false);
+    assert_eq!(
+        (
+            rows[0].repository.as_str(),
+            rows[0].tag.as_str(),
+            rows[0].digest.as_str()
+        ),
+        ("moby/buildkit", "v0.34.1", digest.as_str())
+    );
+}
+
 /// A history row as Docker's (step 12.2a; checked against Docker 29's
 /// `docker history` of the same image): `5 weeks ago`, its RFC 3339 time,
 /// the instruction cut to 45 characters with `…`, the ID to 12 but for

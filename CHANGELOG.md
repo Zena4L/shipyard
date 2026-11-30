@@ -5,6 +5,66 @@ All notable changes to Shipyard. The format follows
 [Semantic Versioning](https://semver.org/) (before 1.0, a minor version may change
 behaviour; each change is listed here).
 
+## 1.0.0 - unreleased
+
+The first public release. Shipyard is a daemonless container engine in
+Rust, Docker-compatible, for Linux hosts and Apple Silicon Macs:
+
+- **On Linux** (5.11 or later, cgroup v2): containers rootless by default or as root,
+  isolated in their own namespaces and confined (capabilities, `no_new_privs`,
+  seccomp, AppArmor where it runs), limited by cgroup v2, networked (pasta rootless;
+  bridge networks, names and IPv6 as root), by name and detached, with restart
+  policies that come back after a reboot, health checks, events, volumes and an OCI
+  runtime (`shipyard-runtime`). Nothing runs while Shipyard isn't used: no daemon,
+  one small monitor per container.
+- **Docker-compatible:** Docker's Engine API (1.44, a subset) served on demand and
+  gone when idle, so Docker's own `docker`, `docker compose`, Testcontainers and
+  devcontainers work against it; `shipyard` takes Docker's everyday commands and
+  flags. Images built by BuildKit, pushed, saved, loaded, imported and exported.
+- **On a Mac:** every command in a small Linux VM of Shipyard's own, started on first
+  use and stopped when idle: your home shared, ports on the Mac's `localhost`, amd64
+  images through Rosetta, Docker's tools through the VM's `docker.sock`.
+- **A desktop app** (Mac and Linux): a map of which containers talk to which, each
+  container's isolation as the kernel has it, its live numbers, logs and a shell, and
+  the images, volumes and networks.
+- **Released reproducibly:** static Linux binaries for x86-64 and arm64, `.deb` and
+  `.rpm` packages, the Mac's binary with its VM and the app (signed ad hoc, not
+  notarized), each attested by the release workflow, with an SBOM, the third-party
+  licences and the VM's sources.
+
+How to install it: [Installing](https://zena4l.github.io/shipyard/install.html). What
+it defends and what it doesn't: the
+[threat model](https://zena4l.github.io/shipyard/threat-model.html). What doesn't work
+yet: [limitations](https://zena4l.github.io/shipyard/README.html#limitations). What changed
+since 1.0.0-rc.1 is below; every change since 0.5, the last internal milestone, is
+under 1.0.0-rc.1 (0.3 to 0.5 were never released: their sections are the record of how
+it got here).
+
+### Fixed
+
+- **An image pulled by a name with a tag and a digest** (the builder's own,
+  `moby/buildkit:v0.34.1@sha256:…`) is listed by `images` as Docker's CLI lists one:
+  repository `moby/buildkit`, tag `v0.34.1`, its digest beside them, no longer the whole
+  name split at its last `:` (`moby/buildkit:v0.34.1@sha256` as its repository); and
+  `--filter reference=moby/buildkit` finds it.
+- **Root's `--network pasta` under SELinux** (Fedora) says why it's refused again: since
+  1.0.0-rc.1 pasta says its own refusal ("Couldn't switch to pasta namespaces"), and
+  Shipyard's hint (pasta's policy keeps root's pasta from the container's network; use
+  a bridge network, root's default) went only with pasta's silence. It goes with a
+  refusal pasta reports too (`Operation not permitted`, `Permission denied`), and with
+  no other failure.
+
+### Changed
+
+- **A release's Mac guest is built from its kept packages:** Alpine's packages are
+  fetched once, and the guest published is built from that set (the release's
+  `guest-apks` asset), twice and compared. A fetch records what Alpine's CDN index said,
+  which once made fetched guests differ by 7 bytes and held the Mac's part of
+  1.0.0-rc.1 back until a re-run.
+- **The Mac and desktop pages** say what a release gives (the guest beside `shipyard`,
+  the app built), with the source tree as the other way; `macos.md`'s upgrade steps cover
+  a release ([Upgrading](docs/user/macos.md#upgrading)).
+
 ## 1.0.0-rc.1 - 2026-11-28
 
 The first public release's candidate. Shipyard is a daemonless container engine in
@@ -568,7 +628,7 @@ released, and their sections are the record of how it got here.
 - **A build's context must be in your home on a Mac** (F181): one in `/tmp`,
   `$TMPDIR` or `/Volumes` is refused as one the builder can't enter.
 - **Upgrading from 0.4 on a Mac** takes a `vm stop`, a guest built again and, if it was
-  installed, `vm install` again ([macOS](docs/user/macos.md#upgrading-from-04)): `vm
+  installed, `vm install` again ([macOS](docs/user/macos.md#upgrading)): `vm
   status` and `doctor` say when the running VM or launchd's agent is the older build's,
   and an older guest refuses a command naming `/tmp` or `/Volumes` rather than bind a
   directory of its own.

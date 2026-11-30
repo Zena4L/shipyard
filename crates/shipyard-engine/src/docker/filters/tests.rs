@@ -29,6 +29,19 @@ fn images_are_filtered_as_docker_filters_them() {
         .unwrap()
         .passes(&[], &digests, &labels);
     assert!(!by_digest_only, "a digest is a name");
+    // A name pinned by its digest too (the builder's): its repository, as
+    // Docker's `reference` reads it, not the text before its last `:`.
+    let pinned = [format!("moby/buildkit:v0.34.1@sha256:{}", "99".repeat(32))];
+    let pinned_passes = |filters: &str| {
+        ImageFilters::parse(json(filters))
+            .unwrap()
+            .passes(&pinned, &[], &labels)
+    };
+    assert!(pinned_passes(r#"{"reference":["moby/buildkit"]}"#));
+    assert!(pinned_passes(r#"{"reference":["moby/*"]}"#));
+    assert!(!pinned_passes(
+        r#"{"reference":["moby/buildkit:v0.34.1@sha256"]}"#
+    ));
     for refused in [
         r#"{"reference":["alpine:3.[0-9]*"]}"#,
         r#"{"before":["alpine"]}"#,

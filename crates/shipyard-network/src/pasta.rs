@@ -591,20 +591,43 @@ fn start_time(pid: i32) -> Option<u64> {
     shipyard_sys::proc::start_time(pid)
 }
 
-/// What a silent failure of root's pasta may come from, where SELinux
-/// enforces: Fedora confines pasta (`pasta_t`), whose policy grants
-/// `sys_admin` only within a user namespace, so as root it can't join a
-/// network namespace root owns. Empty anywhere else.
+/// What a failure of root's pasta may come from, where SELinux enforces:
+/// Fedora confines pasta (`pasta_t`), whose policy grants `sys_admin` only
+/// within a user namespace, so as root it can't join a network namespace
+/// root owns. Empty anywhere else.
 #[cfg_attr(
     not(target_os = "linux"),
     allow(dead_code, reason = "pasta's launcher is Linux's")
 )]
-fn silence_hint(root: bool, selinux_enforcing: bool) -> &'static str {
+fn selinux_hint(root: bool, selinux_enforcing: bool) -> &'static str {
     if root && selinux_enforcing {
         ": as root with SELinux enforcing, pasta's policy may keep it from joining the \
          container's network (give root's containers a bridge network, their default)"
     } else {
         ""
+    }
+}
+
+/// How pasta's failure is said: what its log holds (or that it said
+/// nothing), then the SELinux hint where it applies: with its silence, or
+/// with a refusal it reports (`EPERM`, `EACCES`, as a policy's denial
+/// reads). Run from a directory its policy lets it use (15.6c1), pasta
+/// says the refusal itself ("Couldn't switch to pasta namespaces:
+/// Operation not permitted"), and the why was lost. Any other failure (a
+/// port in use) isn't the policy's: no hint.
+#[cfg_attr(
+    not(target_os = "linux"),
+    allow(dead_code, reason = "pasta's launcher is Linux's")
+)]
+fn failure_words(log: &str, root: bool, selinux_enforcing: bool) -> String {
+    let said = log.trim();
+    let refused = said.contains("Operation not permitted") || said.contains("Permission denied");
+    if said.is_empty() {
+        format!("it said nothing{}", selinux_hint(root, selinux_enforcing))
+    } else if refused {
+        format!("{said}{}", selinux_hint(root, selinux_enforcing))
+    } else {
+        said.to_owned()
     }
 }
 
@@ -1055,19 +1078,13 @@ mod linux {
         command
     }
 
-    /// What pasta's log says (or that it said nothing, and, where SELinux
-    /// may be why, that too).
+    /// What pasta's log says (or that it said nothing), and, where SELinux
+    /// may be why, that too ([`super::failure_words`]).
     fn said_in(log: &Path) -> String {
         let text = std::fs::read_to_string(log).unwrap_or_default();
-        let text = text.trim();
-        if text.is_empty() {
-            let enforcing = std::fs::read_to_string("/sys/fs/selinux/enforce")
-                .is_ok_and(|value| value.trim() == "1");
-            let root = nix::unistd::geteuid().is_root();
-            format!("it said nothing{}", super::silence_hint(root, enforcing))
-        } else {
-            text.to_owned()
-        }
+        let enforcing = std::fs::read_to_string("/sys/fs/selinux/enforce")
+            .is_ok_and(|value| value.trim() == "1");
+        super::failure_words(&text, nix::unistd::geteuid().is_root(), enforcing)
     }
 
     /// What a detached launcher wrote on its ready pipe (`ready`, or why
@@ -1658,10 +1675,33 @@ mod tests {
     use std::net::{IpAddr, Ipv4Addr};
 
     #[test]
-    fn a_silent_failure_says_selinux_only_for_root_where_it_enforces() {
-        assert!(silence_hint(true, true).contains("SELinux enforcing"));
-        assert_eq!(silence_hint(true, false), "");
-        assert_eq!(silence_hint(false, true), "");
+    fn a_failure_says_selinux_only_for_root_where_it_enforces() {
+        assert!(selinux_hint(true, true).contains("SELinux enforcing"));
+        assert_eq!(selinux_hint(true, false), "");
+        assert_eq!(selinux_hint(false, true), "");
+    }
+
+    /// The hint goes with what pasta said as well as with its silence
+    /// (Fedora's nightly, after 15.6c1: pasta said why, the hint was lost).
+    #[test]
+    fn pastas_words_keep_the_selinux_hint() {
+        let refused = "Couldn't switch to pasta namespaces: Operation not permitted\n";
+        let said = failure_words(refused, true, true);
+        assert!(
+            said.starts_with("Couldn't switch to pasta namespaces"),
+            "{said}"
+        );
+        assert!(said.contains("pasta's policy may keep it"), "{said}");
+        let silent = failure_words("  \n", true, true);
+        assert!(
+            silent.starts_with("it said nothing: as root with SELinux"),
+            "{silent}"
+        );
+        assert_eq!(failure_words(refused, false, true), refused.trim());
+        assert_eq!(failure_words("", true, false), "it said nothing");
+        // Not a refusal: the policy isn't why.
+        let in_use = "Failed to bind port 8080 (Address already in use)";
+        assert_eq!(failure_words(in_use, true, true), in_use);
     }
 
     /// Only Shipyard's own profile is left; any other confinement (another

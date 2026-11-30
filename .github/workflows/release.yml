@@ -191,9 +191,13 @@ jobs:
 
   # The Mac's guest, carrying the release's own arm64 `shipyard` (taken
   # outside the checkout: the tree stays clean, and the guest names the
-  # commit); built twice and compared, and a third time from the packages
-  # the first kept (the asset that rebuilds it once Alpine drops them, F211),
-  # compared too.
+  # commit). Alpine's packages are fetched once, by a build that only keeps
+  # them; the guest published is built from that kept set (the asset that
+  # rebuilds it once Alpine drops them, F211), twice, and compared. A fetch
+  # records what the CDN's index said in apk's database, which once made two
+  # fetched guests differ from the kept one by 7 bytes (rc.1's first run):
+  # what the CDN serves can't fail a release, and what's published is what
+  # anyone rebuilds from the release itself.
   guest:
     needs: linux
     runs-on: ubuntu-24.04-arm
@@ -211,12 +215,15 @@ jobs:
           name=$(basename "$tarball" .tar.gz)
           mkdir "$RUNNER_TEMP/binary"
           tar -xzf "$tarball" -C "$RUNNER_TEMP/binary" --strip-components=1 "$name/shipyard"
-          scripts/release/guest.sh "$RUNNER_TEMP/dist" "$RUNNER_TEMP/binary/shipyard" "${VERSION#v}"
-          scripts/release/guest.sh "$RUNNER_TEMP/again" "$RUNNER_TEMP/binary/shipyard" "${VERSION#v}"
+          scripts/release/guest.sh "$RUNNER_TEMP/fetched" "$RUNNER_TEMP/binary/shipyard" "${VERSION#v}"
+          apks=$(echo "$RUNNER_TEMP"/fetched/*-guest-apks.tar.gz)
+          SHIPYARD_GUEST_APKS=$apks \
+              scripts/release/guest.sh "$RUNNER_TEMP/dist" "$RUNNER_TEMP/binary/shipyard" "${VERSION#v}"
+          SHIPYARD_GUEST_APKS=$apks \
+              scripts/release/guest.sh "$RUNNER_TEMP/again" "$RUNNER_TEMP/binary/shipyard" "${VERSION#v}"
           scripts/release/compare.sh "$RUNNER_TEMP/dist" "$RUNNER_TEMP/again"
-          SHIPYARD_GUEST_APKS=$(echo "$RUNNER_TEMP"/dist/*-guest-apks.tar.gz) \
-              scripts/release/guest.sh "$RUNNER_TEMP/kept" "$RUNNER_TEMP/binary/shipyard" "${VERSION#v}"
-          scripts/release/compare.sh "$RUNNER_TEMP/dist" "$RUNNER_TEMP/kept"
+          # The set published is the one fetched, packed again the same.
+          cmp "$apks" "$RUNNER_TEMP/dist/$(basename "$apks")"
           # Its sources, each checked against Alpine's recipe (15.6b3b).
           scripts/release/guest-sources.sh "$RUNNER_TEMP/dist" \
               "$(echo "$RUNNER_TEMP"/dist/*-guest-arm64.tar.gz)" "${VERSION#v}"

@@ -144,6 +144,30 @@ fn an_index_digest_and_a_tag_time_are_shown() {
     assert_eq!(shown["Metadata"]["LastTagTime"], "2025-10-09T08:53:20Z");
 }
 
+/// A `RepoTags` entry is read as a reference: a name pinned by its digest
+/// too, a registry with a port, Docker Hub's library; what isn't one stays
+/// whole with no tag.
+#[test]
+fn a_repo_tag_is_read_as_a_reference() {
+    let pinned = format!("moby/buildkit:v0.34.1@{MANIFEST}");
+    assert_eq!(
+        repository_and_tag(&pinned),
+        ("moby/buildkit".to_owned(), Some("v0.34.1".to_owned()))
+    );
+    assert_eq!(
+        repository_and_tag("localhost:5000/app:v1"),
+        ("localhost:5000/app".to_owned(), Some("v1".to_owned()))
+    );
+    assert_eq!(
+        repository_and_tag("alpine:3.20"),
+        ("alpine".to_owned(), Some("3.20".to_owned()))
+    );
+    assert_eq!(
+        repository_and_tag("Not A Name"),
+        ("Not A Name".to_owned(), None)
+    );
+}
+
 /// What an image sets shows: labels, volumes, ports, health check, stop
 /// signal, shell; and the keys Docker leaves out when unset appear.
 #[test]

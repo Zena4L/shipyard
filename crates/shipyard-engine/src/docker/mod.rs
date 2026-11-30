@@ -36,7 +36,7 @@ pub use container::{
 pub use event::{Actor, EventMessage};
 pub use image::{
     GraphDriver, ImageConfig, ImageHistoryItem, ImageInspect, ImageSummary, Metadata, RootFs,
-    image_history, inspect_image, list_images, list_images_where,
+    image_history, inspect_image, list_images, list_images_where, repository_and_tag,
 };
 pub use inspect::{Inspected, Kind, inspect_any};
 pub use network::{
